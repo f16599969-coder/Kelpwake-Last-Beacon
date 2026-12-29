@@ -1,0 +1,36 @@
+(fn `PlaceCanvas`
+  (params (widthPX :type Integer) (heightPX :type Integer))
+  (bind W (`KismetMathLibrary.Conv_IntToDouble` widthPX))
+  (bind H (`KismetMathLibrary.Conv_IntToDouble` heightPX))
+  (set `self.SceneScale` (`KismetMathLibrary.FMin` (/ W 1280.0) (/ H 720.0)))
+  (set `self.PadX` (* 0.5 (- W (* (`self.SceneScale`) 1280.0))))
+  (set `self.PadY` (* 0.5 (- H (* (`self.SceneScale`) 720.0))))
+  (`self.DrawRect` (`KismetMathLibrary.MakeColor` 0.0015 0.009 0.020 1.0) 0.0 0.0 W H))
+
+(fn `Stamp`
+  (params (art :type "Texture Object Reference") (cx :type "Float (double-precision)") (cy :type "Float (double-precision)") (w :type "Float (double-precision)") (h :type "Float (double-precision)") (degrees :type "Float (double-precision)") (opacity :type "Float (double-precision)"))
+  (`self.DrawTexture` art (+ (`self.PadX`) (* (- cx (* w 0.5)) (`self.SceneScale`))) (+ (`self.PadY`) (* (- cy (* h 0.5)) (`self.SceneScale`)))
+    (* w (`self.SceneScale`)) (* h (`self.SceneScale`)) 0.0 0.0 1.0 1.0
+    (`KismetMathLibrary.MakeColor` 1.0 1.0 1.0 opacity) "BLEND_Translucent" 1.0 false degrees (0.5 0.5)))
+
+(fn `Plate`
+  (params (art :type "Texture Object Reference"))
+  (`self.Stamp` art 640.0 360.0 1280.0 720.0 0.0 1.0))
+
+
+(event `self.ReceiveBeginPlay`
+  (`KismetSystemLibrary.PrintString` "KW/STARTER/BOOT" false true)
+  (set `self.InCapture` (`KismetSystemLibrary.ParseParam` (`KismetSystemLibrary.GetCommandLine`) "KelpCapture")))
+
+(event `self.ReceiveDrawHUD`
+  (params (SizeX) (SizeY))
+  (`self.PlaceCanvas` SizeX SizeY)
+  (`self.Plate` "/Game/Tide/T_Reef.T_Reef")
+  (`self.Plate` "/Game/Tide/T_Starter.T_Starter")
+  (`self.Stamp` "/Game/Tide/T_Skiff.T_Skiff" 640.0 226.0 170.0 170.0 -17.0 1.0)
+  (if (`self.InCapture`)
+    (set `self.FrameKW` (+ 1 (`self.FrameKW`)))
+    (if (== (`self.FrameKW`) 12) (`KismetSystemLibrary.ExecuteConsoleCommand` "Shot"))
+    (if (== (`self.FrameKW`) 20)
+      (`KismetSystemLibrary.PrintString` "KW/STARTER/DONE" false true)
+      (`KismetSystemLibrary.ExecuteConsoleCommand` "quit"))))

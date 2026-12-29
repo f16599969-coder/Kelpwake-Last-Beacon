@@ -1,0 +1,11 @@
+{
+  "name": "kelpwake-art",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "art": "node paint.cjs"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "0.1.100"
+  }
+}

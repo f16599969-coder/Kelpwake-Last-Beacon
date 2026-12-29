@@ -1,0 +1,29 @@
+(event `self.ReceiveBeginPlay`
+  (set `self.Phase` 0)
+  (set `self.FrameKW` 0)
+  (bind line (`KismetSystemLibrary.GetCommandLine`))
+  (set `self.InAudit` (`KismetSystemLibrary.ParseParam` line "KelpAudit"))
+  (set `self.InCapture` (`KismetSystemLibrary.ParseParam` line "KelpCapture"))
+  (set `self.InKeys` (`KismetSystemLibrary.ParseParam` line "KelpKeys"))
+  (set `self.DeepAudit` (`KismetSystemLibrary.ParseParam` line "KelpDeep"))
+  (set `self.VerboseDemo` (`KismetSystemLibrary.ParseParam` line "KelpRate"))
+  (set `self.ProbeMode` (`KismetSystemLibrary.ParseParam` line "KelpProbe"))
+  (`KismetSystemLibrary.PrintString` "KW/BOOT" false true)
+  (if (and (not (`self.InAudit`)) (not (`self.InKeys`)) (`KismetSystemLibrary.ParseParam` line "KelpDemo"))
+    (set `self.AutoClose` true)
+    (`self.BeginShow`)))
+
+(event `self.ReceiveTick`
+  (params (DeltaSeconds))
+  (if (!= (`self.Phase`) 2) (set `self.ClockKW` (+ (`self.ClockKW`) DeltaSeconds)))
+  (if (not (`self.InAudit`)) (`self.ChoosePilot` DeltaSeconds)))
+
+(event `self.ReceiveDrawHUD`
+  (params (SizeX) (SizeY))
+  (set `self.FrameKW` (+ 1 (`self.FrameKW`)))
+  (if (`self.InAudit`) (`self.AuditFrame`))
+  (if (`self.InKeys`) (`self.KeyAudit`))
+  (if (`self.ProbeMode`) (`self.VerifyInput`))
+  (`self.PlaceCanvas` SizeX SizeY)
+  (`self.Scene`)
+  (if (and (`self.InShow`) (!= (`self.Phase`) 0)) (`self.Stamp` "/Game/Tide/T_Demo.T_Demo" 640.0 103.0 246.0 32.0 0.0 1.0)))

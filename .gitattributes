@@ -1,0 +1,5 @@
+# Preserve shipped hashes, including on Windows with core.autocrlf enabled.
+* -text
+*.uasset binary
+*.png binary
+*.wav binary

@@ -1,0 +1,13 @@
+# Do not commit machine state from local test and editing sessions.
+**/Saved/
+**/Intermediate/
+**/Binaries/
+**/DerivedDataCache/
+**/node_modules/
+**/Content/Developers/
+**/Content/Collections/
+**/__pycache__/
+**/.vs/
+*.log
+*.sln
+/attempt.json

@@ -1,0 +1,13 @@
+(fn `Chime`
+  (params (cue :type Integer))
+  (if (and (not (`self.Muted`)) (not (`self.InAudit`)))
+    (if (== cue 0) (`GameplayStatics.PlaySound2D` "/Game/Chimes/S_Jet.S_Jet" 0.56 (+ 0.952 (* 0.022 (mod (`self.Fired`) 5)))))
+    (if (and (== cue 1) (>= (- (`self.StepNo`) (`self.LastPop`)) 3))
+      (set `self.LastPop` (`self.StepNo`))
+      (`GameplayStatics.PlaySound2D` "/Game/Chimes/S_Burst.S_Burst" 0.67 1.0))
+    (if (== cue 2) (`GameplayStatics.PlaySound2D` "/Game/Chimes/S_Ping.S_Ping" 0.72 1.0))
+    (if (== cue 3) (`GameplayStatics.PlaySound2D` "/Game/Chimes/S_Hull.S_Hull" 0.82 1.0))
+    (if (and (== cue 4) (>= (- (`self.StepNo`) (`self.LastBreach`)) 10))
+      (set `self.LastBreach` (`self.StepNo`))
+      (`GameplayStatics.PlaySound2D` "/Game/Chimes/S_Relay.S_Relay" 0.84 1.0))
+    (if (== cue 5) (`GameplayStatics.PlaySound2D` "/Game/Chimes/S_Rise.S_Rise" 0.79 1.0))))

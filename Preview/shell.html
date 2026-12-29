@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#04111b">
+<meta name="description" content="Steer a skiff and defend the last reef beacon in a three-wave top-down shooter. Single-file companion to the Kelpwake Unreal Engine exercise.">
+<title>Kelpwake · Last Beacon</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#f3fffb;background:#040f17;--mint:#80f5da;--gold:#ffc258}
+body{margin:0;min-height:100vh;min-height:100svh;background:radial-gradient(ellipse at 70% 14%,#0a2c3a 0%,transparent 63%),linear-gradient(145deg,#071c29,#020b11);display:grid;place-items:center;padding:clamp(10px,2.5vw,42px)}
+main{width:min(1340px,100%,calc((100svh - 166px)*1.77778));max-width:100%;min-width:0}
+header,.panel,nav,.brief,.signal,button{display:flex;align-items:center}
+header,.panel{justify-content:space-between;gap:10px}
+header{margin-bottom:12px;min-height:30px}
+.signal{font:700 11px/1.2 ui-monospace,"Cascadia Code",monospace;letter-spacing:.135em;gap:10px;text-transform:uppercase;color:#b1ccd1}
+.icon{height:25px;width:25px;color:var(--mint);display:grid;place-items:center}
+#report{font:600 11px/1.3 ui-monospace,monospace;letter-spacing:.1em;color:var(--mint);text-align:right;text-transform:uppercase}
+.frame{background:#061b29;border:1px solid #255361;border-radius:13px;overflow:hidden;position:relative;box-shadow:0 23px 90px #0007,0 0 0 4px #061822}
+canvas{width:100%;height:auto;display:block;touch-action:none;outline:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.frame:focus-within{border-color:#5c938e}
+.panel{margin-top:14px;position:relative}
+.brief{gap:14px;color:#b7ced3;font-size:clamp(12px,1.08vw,15px);line-height:1.45}
+nav{gap:7px;flex-wrap:wrap;justify-content:end}
+button{cursor:pointer;justify-content:center;border:1px solid #315260;border-radius:7px;background:#0c2633;color:#dcf9f7;gap:7px;font:600 13px/1.25 system-ui,sans-serif;padding:10px 13px;min-height:40px;white-space:nowrap;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:hover{border-color:#84cbbd;color:white;background:#123742}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button:active{transform:translateY(1px)}
+button[hidden]{display:none}
+.primary{color:#11212c;background:var(--gold);border-color:#ffda92}.primary:hover{background:#ffd17d;color:#020f19;border-color:#ffe5af}
+#pulse{background:#6ce7ce;border-color:#b9ffee;color:#061b24;touch-action:none;font-variant-numeric:tabular-nums}
+#pulse:disabled{color:#bbd6d9;border-color:#365564;background:#0b2632;cursor:default}
+#msg{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;background:#041119;color:#9ff7e8}
+#msg[hidden]{display:none}
+kbd{font:12px/1 ui-monospace,monospace;border:1px solid #48717b;border-radius:4px;padding:4px 6px;color:#d7f5f3}
+@media (max-width:900px),(orientation:portrait){
+ body{padding:14px}main{width:100%}.panel{flex-direction:column;gap:14px}nav{justify-content:center}
+ .brief{font-size:13px;text-align:center}.signal{letter-spacing:.06em}header{margin-bottom:9px}
+ button{min-height:44px}.frame{border-radius:9px}}
+@media (max-width:570px){
+ body{padding:10px}.signal,#report{font-size:10px;letter-spacing:.03em;gap:5px}.icon{width:19px}.brief{font-size:12px;max-width:330px}
+ button{padding:9px 12px;min-width:76px}nav{gap:6px}}
+@media (orientation:landscape) and (max-height:580px){
+ body{padding:5px max(5px,env(safe-area-inset-right)) 5px max(5px,env(safe-area-inset-left))}
+ header,.brief{display:none}main{display:grid;grid-template-columns:1fr 94px;align-items:center;gap:10px;width:min(100%,calc((100svh - 12px)*1.77778 + 104px))}
+ .panel{margin:0;justify-content:center}nav{flex-direction:column;gap:9px}button{width:94px;padding:10px 2px;min-height:42px}
+ .frame{border-radius:8px}}
+@media (prefers-reduced-motion:reduce){button:active{transform:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="signal"><svg class="icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 16a12 12 0 1 1 24 0 12 12 0 1 1-24 0M2 16H6M26 16H30M16 2V6M16 26V30"/><path fill="currentColor" d="m16 8 4 8-4 8-4-8Z"/></svg>Kelpwake <span aria-hidden="true">/</span> Last Beacon</div>
+<div role="status" id="report">Preparing the reef</div>
+</header>
+<div class="frame">
+<canvas width="1280" height="720" tabindex="0" aria-label="Kelpwake. Press Enter to play, V for the demo. Move with WASD to charge. Space auto-fires, arrow keys aim and fire, Shift pulses, P pauses and M mutes. Defend the skiff and the beacon for three waves." id="sea"></canvas>
+<div id="msg">Preparing the reef…</div>
+</div>
+<div class="panel">
+<div class="brief" id="tip">Keep moving to recharge. Protect your hull and the beacon.</div>
+<nav aria-label="Game controls">
+<button class="primary" id="go">Start dive</button>
+<button id="watch">Watch run</button>
+<button id="pulse" hidden>Pulse</button>
+<button id="sound" aria-pressed="false">Mute</button>
+</nav>
+</div>
+</main>
+<script>
+'use strict';
+const bundle=/* AUDIO_AND_ART */;
+/* MODEL */
+/* VIEW */
+</script>
+</body>
+</html>

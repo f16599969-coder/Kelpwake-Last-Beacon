@@ -1,0 +1,18 @@
+{
+  "members": {
+    "Float (double-precision)": [
+      "SceneScale",
+      "PadX",
+      "PadY"
+    ],
+    "Boolean": [
+      "InCapture"
+    ],
+    "Integer": [
+      "FrameKW"
+    ]
+  },
+  "sources": [
+    "Lab.bpd"
+  ]
+}

@@ -1,0 +1,63 @@
+UE 5.9.0 CL 61469031 | win32 x64 | Node v26.15.0
+✔ R01 | idle title, two entrants, correct first formation and clean reset (2.6601ms)
+✔ R02 | normalized diagonal, all four walls and recharge only on displacement (0.8641ms)
+✔ R03 | arrows override auto-aim, shots never curve, cooldown is 15 steps (0.1277ms)
+✔ R03 | a parked gun has six shots, each new shot needs 50 units (0.3089ms)
+✔ R04 | nearest living target wins, equal distances break by slot (0.0782ms)
+✔ R04 | a single bolt cannot damage two overlapping enemies (0.0532ms)
+✔ R05 | pulse includes radius 210, excludes the next unit and has a three-second lock (0.5543ms)
+✔ R05 | armored ray survives one pulse and is pushed away (0.0816ms)
+✔ R06 | same-tick collisions consume rays but cost one hull point (0.1308ms)
+✔ R06 | beacon impacts do not give points, purple rays pass through it (0.0737ms)
+✔ R06 | a lethal hit beats simultaneous completion (0.044ms)
+✔ R07 | pause freezes movement, shots, pulse and the simulation clock (0.1052ms)
+✔ R07 | 100-step intermission, one score bonus, 8/12/16 spawns (0.1493ms)
+✔ R08 | no input loses and holding auto-fire is insufficient (1.4649ms)
+✔ R08 | pulse changes the result on the same circuit (6.5343ms)
+✔ R08 | terminal state is locked, then Enter starts the first wave (1.0443ms)
+✔ R08 | 64 seeded traces conserve enemies and bound all pools (42.496ms)
+✔ R02/R03 | strafe and fire recharge only once per diagonal movement (0.2374ms)
+✔ R06/R08 | parking near the beacon can destroy the ship first (0.2477ms)
+✔ R02/R03 | ten free diagonal steps buy exactly one shot at 35 starting points (0.2745ms)
+✔ R02 | a diagonal sliding along a wall earns only the free axis distance (0.0347ms)
+✔ R08 | a less exact pilot can clear the course over 90 variations (45.7992ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 146.7522
+Run starter | 1152x648 | -KelpCapture | fixed 60 Hz
+PASS | starter loaded through its configured GameMode
+Run keys | 1024x768 | -KelpKeys | fixed 60 Hz
+PASS | 13 controller checkpoints | Enter, WASD, Space, Shift, hold P, resume P, manual Up, release, M on/off
+Run probe | 1280x720 | -KelpProbe | fixed 60 Hz
+PASS | 13 input checkpoints | V, Enter takeover, held Left Shift, new Right Shift, frozen loss, Enter restart
+PASS | 13 native rows x 45 integer fields | 585 values matched
+Run audit | 1280x720 | -KelpAudit -KelpDeep | fixed 60 Hz
+PASS | 21 native boundary cases | helm, aim, pulse, hits, grace, slot reuse, wave transition
+idle | step 472 | BEACON LOST | score 0 | shots 0 | hull 4 | beacon 0
+hold | step 521 | BEACON LOST | score 200 | shots 6 | hull 4 | beacon 0
+orbit | step 1862 | WIN | score 6000 | shots 125 | hull 4 | beacon 3
+sweep | step 1777 | BEACON LOST | score 4600 | shots 119 | hull 4 | beacon 0
+manual | step 472 | BEACON LOST | score 0 | shots 6 | hull 4 | beacon 0
+strafe | step 472 | BEACON LOST | score 0 | shots 9 | hull 3 | beacon 0
+shield | step 771 | HULL LOST | score 200 | shots 0 | hull 0 | beacon 1
+PASS | all 69 native checkpoints matched the independent model | 7 runs
+PASS | 6347 native rows x 45 integer fields | 285615 values matched
+Run show | 1280x720 | -KelpDemo -KelpRate | fixed 60 Hz
+PASS | 60 Hz fixed engine delta | 1862 frames | 16667 us/frame | 1862 steps
+PASS | live demo reached the winning state via 18 checkpoints
+PASS | 1862 native rows x 45 integer fields | 83790 values matched
+PASS | offline UE mixer | Jet 125 | Ping 10 | Burst 32 | Hull 1 | Relay 2 | Rise 3
+Run rate30 | 1280x720 | -KelpDemo -KelpRate | fixed 30 Hz
+PASS | 30 Hz fixed engine delta | 931 frames | 33333 us/frame | 1862 steps
+PASS | live demo reached the winning state via 18 checkpoints
+PASS | 1862 native rows x 45 integer fields | 83790 values matched
+Run rate120 | 1280x720 | -KelpDemo -KelpRate | fixed 120 Hz
+PASS | 120 Hz fixed engine delta | 3724 frames | 8333 us/frame | 1862 steps
+PASS | live demo reached the winning state via 18 checkpoints
+PASS | 1862 native rows x 45 integer fields | 83790 values matched
+PASS | both projects launched | fresh traces in the latest Reference/Saved/QA/run-* folder

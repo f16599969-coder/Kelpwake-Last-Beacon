@@ -1,0 +1,5 @@
+Browser 159.0.4402.78 | playwright-core 1.62.1 | Node v26.15.0
+PASS | watch, takeover, movement, firing, shift, pause, mute, manual aim, defeat and restart | six decoded sounds
+PASS | touch emulation | 390x844 and 844x390 | tap controls, pointer steering, pulse, pause
+PASS | live companion demo | {"flux":255,"step":1862,"phase":4,"wave":3,"hull":4,"base":3,"score":6000,"shots":125,"remaining":0,"cd":121,"x":590,"y":245}
+PASS | no page errors or HTTP requests | browser companion only

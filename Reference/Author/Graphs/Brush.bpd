@@ -1,0 +1,67 @@
+(fn `PlaceCanvas`
+  (params (widthPX :type Integer) (heightPX :type Integer))
+  (bind W (`KismetMathLibrary.Conv_IntToDouble` widthPX))
+  (bind H (`KismetMathLibrary.Conv_IntToDouble` heightPX))
+  (set `self.SceneScale` (`KismetMathLibrary.FMin` (/ W 1280.0) (/ H 720.0)))
+  (set `self.PadX` (* 0.5 (- W (* (`self.SceneScale`) 1280.0))))
+  (set `self.PadY` (* 0.5 (- H (* (`self.SceneScale`) 720.0))))
+  (`self.DrawRect` (`KismetMathLibrary.MakeColor` 0.0015 0.009 0.020 1.0) 0.0 0.0 W H))
+
+(fn `Stamp`
+  (params (art :type "Texture Object Reference") (cx :type "Float (double-precision)") (cy :type "Float (double-precision)") (w :type "Float (double-precision)") (h :type "Float (double-precision)") (degrees :type "Float (double-precision)") (opacity :type "Float (double-precision)"))
+  (`self.DrawTexture` art (+ (`self.PadX`) (* (- cx (* w 0.5)) (`self.SceneScale`))) (+ (`self.PadY`) (* (- cy (* h 0.5)) (`self.SceneScale`)))
+    (* w (`self.SceneScale`)) (* h (`self.SceneScale`)) 0.0 0.0 1.0 1.0
+    (`KismetMathLibrary.MakeColor` 1.0 1.0 1.0 opacity) "BLEND_Translucent" 1.0 false degrees (0.5 0.5)))
+
+(fn `Plate`
+  (params (art :type "Texture Object Reference"))
+  (`self.Stamp` art 640.0 360.0 1280.0 720.0 0.0 1.0))
+
+(fn `Bar`
+  (params (leftPx :type "Float (double-precision)") (topPx :type "Float (double-precision)") (widthPx :type "Float (double-precision)") (heightPx :type "Float (double-precision)") (gold :type Boolean))
+  (if (> widthPx 0.0)
+    (`self.DrawRect` (`KismetMathLibrary.MakeColor` (`KismetMathLibrary.SelectFloat` 1.0 0.114 gold) (`KismetMathLibrary.SelectFloat` 0.468 0.93 gold) (`KismetMathLibrary.SelectFloat` 0.054 0.631 gold) 1.0)
+      (+ (`self.PadX`) (* leftPx (`self.SceneScale`))) (+ (`self.PadY`) (* topPx (`self.SceneScale`))) (* widthPx (`self.SceneScale`)) (* heightPx (`self.SceneScale`)))))
+
+(fn `DrawCounter`
+  (params (rightX :type "Float (double-precision)") (startY :type "Float (double-precision)"))
+  (locals (number :type Integer) (digit :type Integer))
+  (set `local.number` (`self.Score`))
+  (for n (range 5)
+    (set `local.digit` (mod (`local.number`) 10))
+    (`self.DrawTexture` "/Game/Tide/T_Digits.T_Digits" (+ (`self.PadX`) (* (- rightX (* n 20.0)) (`self.SceneScale`))) (+ (`self.PadY`) (* startY (`self.SceneScale`)))
+      (* 22.0 (`self.SceneScale`)) (* 28.6 (`self.SceneScale`)) (* (`local.digit`) 0.1) 0.0 0.1 1.0)
+    (set `local.number` (/ (`local.number`) 10))))
+
+(fn `MiniDigit`
+  (params (value :type Integer) (screenX :type "Float (double-precision)") (screenY :type "Float (double-precision)"))
+  (`self.DrawTexture` "/Game/Tide/T_Digits.T_Digits" (+ (`self.PadX`) (* screenX (`self.SceneScale`))) (+ (`self.PadY`) (* screenY (`self.SceneScale`)))
+    (* 17.0 (`self.SceneScale`)) (* 22.1 (`self.SceneScale`)) (* value 0.1) 0.0 0.1 1.0))
+
+(fn `Notices`
+  (if (> (`self.HullShock`) 0)
+    (`self.DrawTexture` "/Game/Tide/T_Warning.T_Warning" (+ (`self.PadX`) (* 40.0 (`self.SceneScale`))) (+ (`self.PadY`) (* 79.0 (`self.SceneScale`)))
+      (* 196.0 (`self.SceneScale`)) (* 41.0 (`self.SceneScale`)) 0.0 0.0 1.0 0.5))
+  (if (> (`self.RelayShock`) 0)
+    (`self.DrawTexture` "/Game/Tide/T_Warning.T_Warning" (+ (`self.PadX`) (* 271.0 (`self.SceneScale`))) (+ (`self.PadY`) (* 79.0 (`self.SceneScale`)))
+      (* 196.0 (`self.SceneScale`)) (* 41.0 (`self.SceneScale`)) 0.0 0.5 1.0 0.5))
+  (`self.DrawTexture` "/Game/Tide/T_Coil.T_Coil" (+ (`self.PadX`) (* 204.0 (`self.SceneScale`))) (+ (`self.PadY`) (* 675.0 (`self.SceneScale`)))
+    (* 111.0 (`self.SceneScale`)) (* 24.0 (`self.SceneScale`)) 0.0 (`KismetMathLibrary.SelectFloat` 0.0 0.5 (== (`self.PulseDelay`) 0)) 1.0 0.5)
+  (`self.Bar` 204.0 701.0 (* 111.0 (- 1.0 (/ (`KismetMathLibrary.Conv_IntToDouble` (`self.PulseDelay`)) 180.0))) 5.0 false)
+  (for i (range 6)
+    (`self.Bar` (+ 420.0 (* i 25.0)) 683.0 (* 0.42 (`KismetMathLibrary.FClamp` (- (`self.Flux`) (* i 50.0)) 0.0 50.0)) 16.0 (< (`self.Flux`) (* (+ i 1) 50.0))))
+  (`self.MiniDigit` (`KismetMathLibrary.FFloor` (/ (`self.Flux`) 50.0)) 582.0 679.0)
+  (`self.MiniDigit` (/ (`self.Remaining`) 10) 773.0 23.0)
+  (`self.MiniDigit` (mod (`self.Remaining`) 10) 789.0 23.0))
+
+(fn `Gauges`
+  (`self.Plate` "/Game/Tide/T_HUD.T_HUD")
+  (for i (range 5)
+    (if (< i (`self.Hull`)) (`self.Bar` (+ 111.0 (* i 22.0)) 25.0 17.0 20.0 true))
+    (if (< i (`self.Beacon`)) (`self.Bar` (+ 368.0 (* i 20.0)) 25.0 15.0 20.0 false)))
+  (`self.Notices`)
+  (if (== (`self.Wave`) 1) (`self.Stamp` "/Game/Tide/T_Wave1.T_Wave1" 625.0 35.0 111.0 29.6 0.0 1.0)
+    (elif (== (`self.Wave`) 2) (`self.Stamp` "/Game/Tide/T_Wave2.T_Wave2" 625.0 35.0 111.0 29.6 0.0 1.0)
+    (else (`self.Stamp` "/Game/Tide/T_Wave3.T_Wave3" 625.0 35.0 111.0 29.6 0.0 1.0))))
+  (if (and (< (`self.Flux`) 50.0) (== (`self.TimeToWave`) 0)) (`self.Stamp` "/Game/Tide/T_Charge.T_Charge" 640.0 620.0 282.0 43.0 0.0 1.0))
+  (`self.DrawCounter` 1017.0 20.0))
